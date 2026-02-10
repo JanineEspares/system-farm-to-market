@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Farm;
 use App\Models\FruitBatch;
-use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class FarmerDashboardController extends Controller
 {
@@ -12,16 +13,28 @@ class FarmerDashboardController extends Controller
     {
         $farmer = auth()->user()->farmerProfile;
         
+        // Statistics
         $stats = [
-            'total_batches' => FruitBatch::whereHas('farm', function($query) use ($farmer) {
-                $query->where('farmer_id', $farmer->farmer_id);
-            })->count(),
+            'total_farms' => Farm::where('farmer_id', $farmer->farmer_id)->count(),
             
-            'active_listings' => FruitBatch::whereHas('farm', function($query) use ($farmer) {
+            'available_batches' => FruitBatch::whereHas('farm', function($query) use ($farmer) {
                 $query->where('farmer_id', $farmer->farmer_id);
-            })->where('status', 'listed')->count(),
+            })->where('status', 'available')->count(),
+            
+            'total_kg' => FruitBatch::whereHas('farm', function($query) use ($farmer) {
+                $query->where('farmer_id', $farmer->farmer_id);
+            })->where('status', 'available')->sum('quantity_kg'),
         ];
         
-        return view('farmer.dashboard', compact('stats'));
+        // Recent batches with relationships
+        $recentBatches = FruitBatch::whereHas('farm', function($query) use ($farmer) {
+            $query->where('farmer_id', $farmer->farmer_id);
+        })
+        ->with(['fruitType', 'farm', 'images', 'qualityGrades.gradeType'])
+        ->orderBy('created_at', 'desc')
+        ->limit(5)
+        ->get();
+        
+        return view('farmer.dashboard', compact('stats', 'recentBatches'));
     }
 }

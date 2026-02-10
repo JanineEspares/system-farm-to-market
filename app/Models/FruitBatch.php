@@ -17,12 +17,14 @@ class FruitBatch extends Model
         'batch_code',
         'harvest_date',
         'quantity_kg',
+        'price_per_kg', // ← Must be here
         'status',
     ];
 
     protected $casts = [
         'harvest_date' => 'date',
         'quantity_kg' => 'decimal:2',
+        'price_per_kg' => 'decimal:2',
     ];
 
     public function farm(): BelongsTo

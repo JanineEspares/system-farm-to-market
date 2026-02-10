@@ -4,6 +4,11 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FarmerDashboardController;
 use App\Http\Controllers\BuyerDashboardController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\Farmer\FarmController;
+use App\Http\Controllers\Farmer\FruitBatchController;
+use App\Http\Controllers\Farmer\ProductListingController;
+use App\Http\Controllers\Buyer\ProductController;
+use App\Http\Controllers\Buyer\OrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -28,14 +33,26 @@ Route::get('/dashboard', function () {
 // Farmer routes
 Route::middleware(['auth', 'role:farmer'])->prefix('farmer')->name('farmer.')->group(function () {
     Route::get('/dashboard', [FarmerDashboardController::class, 'index'])->name('dashboard');
-    Route::middleware(['auth', 'role:farmer'])->prefix('farmer')->name('farmer.')->group(function () {
-    Route::resource('farms', App\Http\Controllers\Farmer\FarmController::class);
-});
+    Route::resource('farms', FarmController::class);
+    Route::resource('listings', ProductListingController::class);
+    Route::resource('batches', App\Http\Controllers\Farmer\FruitBatchController::class);
+    Route::delete('batches/images/{image}', [App\Http\Controllers\Farmer\FruitBatchController::class, 'deleteImage'])->name('batches.images.delete');
 });
 
 // Buyer routes
 Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->name('buyer.')->group(function () {
     Route::get('/dashboard', [BuyerDashboardController::class, 'index'])->name('dashboard');
+    
+    // Product browsing
+    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
+    
+    // Orders
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/checkout', [OrderController::class, 'checkout'])->name('orders.checkout');
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 });
 
 // Admin routes

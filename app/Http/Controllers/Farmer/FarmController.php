@@ -62,8 +62,15 @@ class FarmController extends Controller
      */
     public function edit(string $id)
     {
+        // Find the farm
+        $farm = Farm::findOrFail($id);
+        
         // Check ownership
-        $this->authorize('update', $farm);
+        $farmer = auth()->user()->farmerProfile;
+        
+        if ($farm->farmer_id !== $farmer->farmer_id) {
+            abort(403, 'Unauthorized action.');
+        }
         
         return view('farmer.farms.edit', compact('farm'));
     }
@@ -73,7 +80,15 @@ class FarmController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $this->authorize('update', $farm);
+        // Find the farm
+        $farm = Farm::findOrFail($id);
+        
+        // Check ownership
+        $farmer = auth()->user()->farmerProfile;
+        
+        if ($farm->farmer_id !== $farmer->farmer_id) {
+            abort(403, 'Unauthorized action.');
+        }
         
         $request->validate([
             'farm_name' => 'nullable|string|max:100',
@@ -91,7 +106,15 @@ class FarmController extends Controller
      */
     public function destroy(string $id)
     {
-        $this->authorize('delete', $farm);
+        // Find the farm
+        $farm = Farm::findOrFail($id);
+        
+        // Check ownership
+        $farmer = auth()->user()->farmerProfile;
+        
+        if ($farm->farmer_id !== $farmer->farmer_id) {
+            abort(403, 'Unauthorized action.');
+        }
         
         $farm->delete();
 

@@ -8,20 +8,44 @@
 </head>
 <body class="bg-gray-100 font-sans">
 
-    <!-- Header -->
-    <header class="bg-white shadow">
-        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-            <div class="flex items-center gap-4">
-                <a href="{{ route('farmer.dashboard') }}" class="text-blue-600 hover:text-blue-800">← Back to Dashboard</a>
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    My Farms
-                </h2>
-            </div>
-            <a href="{{ route('farmer.farms.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                Add New Farm
-            </a>
+    @extends('layouts.app')
+
+@section('title', 'My Farms')
+
+@section('content')
+
+    <!-- Beautiful Header -->
+    <div class="relative bg-gradient-to-br from-green-500 via-emerald-600 to-teal-600 text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute w-96 h-96 bg-white rounded-full -left-20 -top-20 transform rotate-45"></div>
+            <div class="absolute w-96 h-96 bg-white rounded-full -right-20 -bottom-20 transform rotate-45"></div>
         </div>
-    </header>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold mb-3 flex items-center gap-3">
+                        <i class="fas fa-tractor"></i>
+                        My Farms
+                    </h1>
+                    <p class="text-green-100 text-lg">Manage your registered farm locations</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('farmer.dashboard') }}" 
+                    class="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-5 py-3 rounded-xl font-medium transition flex items-center gap-2">
+                        <i class="fas fa-arrow-left"></i>
+                        <span class="hidden sm:inline">Dashboard</span>
+                    </a>
+                    <a href="{{ route('farmer.farms.create') }}" 
+                    class="bg-white text-green-600 hover:bg-green-50 px-6 py-3 rounded-xl font-bold transition shadow-xl hover:shadow-2xl flex items-center gap-2">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Farm</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <!-- Main Content -->
     <main class="py-12">
